@@ -43,3 +43,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   console.log(`  MCP       http://localhost:${s.port}/mcp`);
   console.log(`  Test token: curl -X POST localhost:${s.port}/api/eval/token -H 'content-type: application/json' -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'`);
 }
+
+let importedApp;
+export default function handler(req, res, next) {
+  if (!importedApp) {
+    importedApp = build({ dbFile: process.env.DB_FILE || ':memory:' }).app;
+  }
+  return importedApp(req, res, next);
+}
