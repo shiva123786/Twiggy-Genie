@@ -20,7 +20,11 @@ export function build({ dbFile = process.env.DB_FILE || ':memory:', coreOpts = {
   const ctx = { mcpUrl: process.env.MCP_URL || `http://127.0.0.1:${port ?? process.env.PORT ?? 3000}/mcp` };
   // Genie talks to the MCP server over HTTP like any external client; the URL is resolved lazily
   // because tests listen on a random port.
+<<<<<<< HEAD
   const genie = createGenie({ core, db, mcpUrl: () => ctx.mcpUrl });
+=======
+  const genie = createGenie({ core, mcpUrl: () => ctx.mcpUrl });
+>>>>>>> e7df5c68af53c9e8405e0a98681f769b30d5f7fd
   root.use(createApp(core, { genie, hub }));
   const app = root;
   return { app, core, db, hub, genie, seed, ctx };

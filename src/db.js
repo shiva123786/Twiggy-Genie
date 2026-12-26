@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS sessions (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   expires_at INTEGER NOT NULL
 );
+<<<<<<< HEAD
 CREATE TABLE IF NOT EXISTS genie_sessions (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   session_id TEXT NOT NULL,
@@ -36,6 +37,8 @@ CREATE TABLE IF NOT EXISTS group_tables (
   guests_json TEXT NOT NULL,
   created_at INTEGER NOT NULL
 );
+=======
+>>>>>>> e7df5c68af53c9e8405e0a98681f769b30d5f7fd
 CREATE TABLE IF NOT EXISTS restaurants (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL, area TEXT, cuisine TEXT NOT NULL,
   lat REAL NOT NULL, lng REAL NOT NULL, rating REAL NOT NULL, prep_base_min INTEGER NOT NULL,
