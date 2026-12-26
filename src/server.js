@@ -18,8 +18,6 @@ export function build({ dbFile = process.env.DB_FILE || ':memory:', coreOpts = {
   core.listOpen = (city) => db.prepare(`SELECT r.name, r.cuisine, r.rating, group_concat(d.name, '|') AS dishes FROM restaurants r
     JOIN dishes d ON d.restaurant_id=r.id WHERE r.city=? AND r.force_closed=0 GROUP BY r.id ORDER BY r.rating DESC, r.name`).all(city);
   const ctx = { mcpUrl: process.env.MCP_URL || `http://127.0.0.1:${port ?? process.env.PORT ?? 3000}/mcp` };
-  // Genie talks to the MCP server over HTTP like any external client; the URL is resolved lazily
-  // because tests listen on a random port.
   const genie = createGenie({ core, db, mcpUrl: () => ctx.mcpUrl });
   root.use(createApp(core, { genie, hub }));
   const app = root;
@@ -28,7 +26,6 @@ export function build({ dbFile = process.env.DB_FILE || ':memory:', coreOpts = {
 
 export async function start({ port = Number(process.env.PORT || 3000), ...opts } = {}) {
   const ctx = build({ ...opts, port });
-  // Order simulator tick: pushes status changes to connected chats (G3).
   const timer = setInterval(() => { for (const c of ctx.core.tickAll()) ctx.hub.order(c.user_id, c.view); }, 1000);
   const server = await new Promise((resolve) => { const s = ctx.app.listen(port, () => resolve(s)); });
   const actual = server.address().port;
