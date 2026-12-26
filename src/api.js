@@ -50,11 +50,7 @@ export function createApp(core, { genie, hub } = {}) {
   // ---- contract for the automated tests ----
   // Creates a throwaway user with the given profile and returns a bearer token usable on /mcp and /api.
   app.post('/api/eval/token', limit(300), h((r) => {
-<<<<<<< HEAD
     if (process.env.EVAL_TOKEN_ENABLED === 'false' || (process.env.NODE_ENV === 'production' && process.env.EVAL_TOKEN_ENABLED !== 'true')) throw new TwiggyError('DISABLED', 'Eval tokens are disabled on this deployment');
-=======
-    if (process.env.EVAL_TOKEN_ENABLED === 'false') throw new TwiggyError('DISABLED', 'Eval tokens are disabled on this deployment');
->>>>>>> e7df5c68af53c9e8405e0a98681f769b30d5f7fd
     const { token } = core.createEvalUser(r.body || {});
     return { token };
   }));
@@ -108,11 +104,7 @@ export function createApp(core, { genie, hub } = {}) {
       send('done', {});
       res.end();
     });
-<<<<<<< HEAD
     app.post('/api/genie/reset', auth, h((r) => { genie.reset(String(r.body?.session_id || r.user.id), r.user.id); return { ok: true }; }));
-=======
-    app.post('/api/genie/reset', auth, h((r) => { genie.reset(String(r.body?.session_id || r.user.id)); return { ok: true }; }));
->>>>>>> e7df5c68af53c9e8405e0a98681f769b30d5f7fd
   }
 
   app.use(express.static('public'));
