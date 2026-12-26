@@ -87,6 +87,8 @@ This repository includes a Render Blueprint (`render.yaml`) configured for a Doc
 
 `EVAL_TOKEN_ENABLED` is disabled by default in production. The evaluation-token endpoint is intended only for local tests. The application persists accounts, carts, orders, Genie chat sessions, and Safe Table group membership/claims in SQLite. Keep this service to one instance when using SQLite and its persistent disk; do not scale it horizontally. Back up the persistent disk/database regularly.
 
+The Vercel serverless handler uses in-memory SQLite because function filesystems are not durable. Data is isolated per function instance and may be lost when an instance restarts; use the Render deployment above (or a persistent external database) for durable accounts and orders.
+
 ### Local run
 
 Requires Node.js 22.13 or newer. Copy `.env.example` to `.env`, then run:

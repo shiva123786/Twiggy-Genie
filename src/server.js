@@ -1,6 +1,4 @@
 import { pathToFileURL } from 'node:url';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
 import express from 'express';
 import { openDb, seedIfEmpty } from './db.js';
 import { createCore } from './core.js';
@@ -49,7 +47,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 let importedApp;
 export default function handler(req, res, next) {
   if (!importedApp) {
-    const dbFile = process.env.VERCEL ? path.join(tmpdir(), 'twiggy.db') : process.env.DB_FILE || ':memory:';
+    const dbFile = process.env.VERCEL ? ':memory:' : process.env.DB_FILE || ':memory:';
     importedApp = build({ dbFile }).app;
   }
   return importedApp(req, res, next);
