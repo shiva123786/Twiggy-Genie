@@ -13,6 +13,11 @@ export function build({ dbFile = process.env.DB_FILE || ':memory:', coreOpts = {
   const core = createCore(db, coreOpts);
   const hub = createHub();
   const root = express();
+
+  root.get('/', (req, res) => {
+    res.status(200).json({ status: 'ok', message: 'Twiggy Genie API is running' });
+  });
+
   attachGroup(root, core, db, hub);
   attachGoogle(root, core, db);
   core.listOpen = (city) => db.prepare(`SELECT r.name, r.cuisine, r.rating, group_concat(d.name, '|') AS dishes FROM restaurants r
