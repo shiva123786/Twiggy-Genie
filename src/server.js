@@ -44,11 +44,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   console.log(`  Test token: curl -X POST localhost:${s.port}/api/eval/token -H 'content-type: application/json' -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'`);
 }
 
+const deploymentApp = express();
 let importedApp;
-export default function handler(req, res, next) {
-  if (!importedApp) {
-    const dbFile = process.env.VERCEL ? ':memory:' : process.env.DB_FILE || ':memory:';
-    importedApp = build({ dbFile }).app;
-  }
+deploymentApp.use((req, res, next) => {
+  if (!importedApp) importedApp = build({ dbFile: ':memory:' }).app;
   return importedApp(req, res, next);
-}
+});
+
+export default deploymentApp;
