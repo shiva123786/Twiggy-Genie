@@ -1,4 +1,6 @@
 import { pathToFileURL } from 'node:url';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import express from 'express';
 import { openDb, seedIfEmpty } from './db.js';
 import { createCore } from './core.js';
@@ -42,4 +44,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   console.log(`  Genie UI  http://localhost:${s.port}/`);
   console.log(`  MCP       http://localhost:${s.port}/mcp`);
   console.log(`  Test token: curl -X POST localhost:${s.port}/api/eval/token -H 'content-type: application/json' -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'`);
+}
+
+let importedApp;
+export default function handler(req, res, next) {
+  if (!importedApp) {
+    const dbFile = process.env.VERCEL ? path.join(tmpdir(), 'twiggy.db') : process.env.DB_FILE || ':memory:';
+    importedApp = build({ dbFile }).app;
+  }
+  return importedApp(req, res, next);
 }
