@@ -50,7 +50,11 @@ export function createApp(core, { genie, hub } = {}) {
   // ---- contract for the automated tests ----
   // Creates a throwaway user with the given profile and returns a bearer token usable on /mcp and /api.
   app.post('/api/eval/token', limit(300), h((r) => {
+<<<<<<< HEAD
     if (process.env.EVAL_TOKEN_ENABLED === 'false' || (process.env.NODE_ENV === 'production' && process.env.EVAL_TOKEN_ENABLED !== 'true')) throw new TwiggyError('DISABLED', 'Eval tokens are disabled on this deployment');
+=======
+    if (process.env.EVAL_TOKEN_ENABLED === 'false') throw new TwiggyError('DISABLED', 'Eval tokens are disabled on this deployment');
+>>>>>>> 2bada81 (first commit)
     const { token } = core.createEvalUser(r.body || {});
     return { token };
   }));
@@ -79,6 +83,16 @@ export function createApp(core, { genie, hub } = {}) {
     res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
     res.flushHeaders();
     res.write(`event: ready\ndata: {}\n\n`);
+<<<<<<< HEAD
+=======
+    // Serverless can't hold a connection open: send a snapshot and close. The page reconnects every 3 s.
+    if (process.env.VERCEL) {
+      res.write(`event: cart\ndata: ${JSON.stringify(core.viewCart(req.user))}\n\n`);
+      const latest = core.listOrders(req.user)[0];
+      if (latest) res.write(`event: order\ndata: ${JSON.stringify(latest)}\n\n`);
+      return res.end();
+    }
+>>>>>>> 2bada81 (first commit)
     const off = hub?.subscribe(req.user.id, (event, data) => res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
     const ping = setInterval(() => res.write(': ping\n\n'), 20000);
     req.on('close', () => { clearInterval(ping); off?.(); });
@@ -104,7 +118,11 @@ export function createApp(core, { genie, hub } = {}) {
       send('done', {});
       res.end();
     });
+<<<<<<< HEAD
     app.post('/api/genie/reset', auth, h((r) => { genie.reset(String(r.body?.session_id || r.user.id), r.user.id); return { ok: true }; }));
+=======
+    app.post('/api/genie/reset', auth, h((r) => { genie.reset(String(r.body?.session_id || r.user.id)); return { ok: true }; }));
+>>>>>>> 2bada81 (first commit)
   }
 
   app.use(express.static('public'));

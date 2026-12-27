@@ -1,5 +1,6 @@
 # Architecture
 
+<<<<<<< HEAD
 # Twiggy Genie – System Architecture
 
 ## 1. Overall System Architecture
@@ -143,6 +144,16 @@ flowchart TD
 - **Real-Time Updates:** Server-Sent Events communicate cart and order updates to the browser.
 - **Food Safety:** Diet, allergen, dish availability, and restaurant opening-hour checks are performed during order validation.
 
+=======
+```
+ Claude Desktop / Cursor / hidden tests ──┐
+                                          ▼  Bearer <token>
+ Browser ── /api/genie/chat (SSE) ─▶ Genie ──MCP over HTTP──▶  /mcp  ─▶  core.js ─▶ SQLite
+        ◀─ /api/events (SSE: cart, order)                       ▲          (all rules)
+        ── /api/* REST ─────────────────────────────────────────┘
+```
+
+>>>>>>> 2bada81 (first commit)
 **One rule engine.** `core.js` holds every business rule. REST, MCP and Genie are thin layers over it, so a guardrail written once protects every client, including assistants we don't control.
 
 **Genie is an ordinary MCP client.** It connects to `/mcp` with the user's own token, so it cannot do anything an outside assistant couldn't, and the MCP surface is exercised constantly.

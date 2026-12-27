@@ -13,17 +13,26 @@ export function build({ dbFile = process.env.DB_FILE || ':memory:', coreOpts = {
   const core = createCore(db, coreOpts);
   const hub = createHub();
   const root = express();
+<<<<<<< HEAD
 
   root.get('/', (req, res) => {
     res.status(200).json({ status: 'ok', message: 'Twiggy Genie API is running' });
   });
 
+=======
+>>>>>>> 2bada81 (first commit)
   attachGroup(root, core, db, hub);
   attachGoogle(root, core, db);
   core.listOpen = (city) => db.prepare(`SELECT r.name, r.cuisine, r.rating, group_concat(d.name, '|') AS dishes FROM restaurants r
     JOIN dishes d ON d.restaurant_id=r.id WHERE r.city=? AND r.force_closed=0 GROUP BY r.id ORDER BY r.rating DESC, r.name`).all(city);
   const ctx = { mcpUrl: process.env.MCP_URL || `http://127.0.0.1:${port ?? process.env.PORT ?? 3000}/mcp` };
+<<<<<<< HEAD
   const genie = createGenie({ core, db, mcpUrl: () => ctx.mcpUrl });
+=======
+  // Genie talks to the MCP server over HTTP like any external client; the URL is resolved lazily
+  // because tests listen on a random port.
+  const genie = createGenie({ core, mcpUrl: () => ctx.mcpUrl });
+>>>>>>> 2bada81 (first commit)
   root.use(createApp(core, { genie, hub }));
   const app = root;
   return { app, core, db, hub, genie, seed, ctx };
@@ -31,6 +40,10 @@ export function build({ dbFile = process.env.DB_FILE || ':memory:', coreOpts = {
 
 export async function start({ port = Number(process.env.PORT || 3000), ...opts } = {}) {
   const ctx = build({ ...opts, port });
+<<<<<<< HEAD
+=======
+  // Order simulator tick: pushes status changes to connected chats (G3).
+>>>>>>> 2bada81 (first commit)
   const timer = setInterval(() => { for (const c of ctx.core.tickAll()) ctx.hub.order(c.user_id, c.view); }, 1000);
   const server = await new Promise((resolve) => { const s = ctx.app.listen(port, () => resolve(s)); });
   const actual = server.address().port;
@@ -45,6 +58,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   console.log(`  MCP       http://localhost:${s.port}/mcp`);
   console.log(`  Test token: curl -X POST localhost:${s.port}/api/eval/token -H 'content-type: application/json' -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'`);
 }
+<<<<<<< HEAD
 
 const deploymentApp = express();
 let importedApp;
@@ -54,3 +68,5 @@ deploymentApp.use((req, res, next) => {
 });
 
 export default deploymentApp;
+=======
+>>>>>>> 2bada81 (first commit)

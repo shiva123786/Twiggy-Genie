@@ -2,7 +2,10 @@
   "name": "twiggy-genie",
   "version": "1.0.0",
   "description": "Twiggy Genie: food ordering over MCP",
+<<<<<<< HEAD
   "main": "index.js",
+=======
+>>>>>>> 2bada81 (first commit)
   "scripts": {
     "start": "node --env-file-if-exists=.env src/server.js",
     "start:extra": "node --env-file-if-exists=.env src/server.js --extra",
@@ -19,7 +22,11 @@
     "zod": "^4.6.7"
   },
   "engines": {
+<<<<<<< HEAD
     "node": ">=22.13"
+=======
+    "node": "22.x"
+>>>>>>> 2bada81 (first commit)
   },
   "private": true
 }
