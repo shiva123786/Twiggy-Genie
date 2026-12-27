@@ -3,6 +3,6 @@
   "framework": null,
   "buildCommand": "",
   "outputDirectory": "public",
-  "functions": { "api/index.js": { "includeFiles": "data/**", "maxDuration": 60 } },
+  "functions": { "api/index.js": { "includeFiles": "data/**", "maxDuration": 60 }, "api/diag.js": { "includeFiles": "data/**" } },
   "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
 }
