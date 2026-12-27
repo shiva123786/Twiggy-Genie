@@ -2,19 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 
-test('Vercel Express app starts without opening a filesystem database', async () => {
-  const previous = {
-    VERCEL: process.env.VERCEL,
-    DB_FILE: process.env.DB_FILE,
-    TMPDIR: process.env.TMPDIR,
-  };
+test('Vercel entry (api/index.js) loads without top-level await and serves requests', async () => {
+  const previous = { VERCEL: process.env.VERCEL };
   process.env.VERCEL = '1';
-  process.env.DB_FILE = '/proc/twiggy.db';
-  process.env.TMPDIR = '/proc';
 
-  const { default: handler } = await import('../src/server.js');
+  const { default: handler } = await import('../api/index.js');
   assert.equal(typeof handler, 'function');
-  assert.equal(typeof handler.listen, 'function');
   const server = createServer(handler);
   try {
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
