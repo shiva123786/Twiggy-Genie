@@ -3,7 +3,7 @@
 import { formatPreview } from './gate.js';
 
 const MAX_STEPS = 8;
-const trunc = (o, n = 3500) => { const s = JSON.stringify(o); return s.length > n ? s.slice(0, n) + '…[truncated]' : s; };
+const trunc = (o, n = 1500) => { const s = JSON.stringify(o); return s.length > n ? s.slice(0, n) + '…[truncated]' : s; };
 
 export function systemPrompt(user, usuals, session) {
   return `You are Genie, Twiggy's food-ordering assistant. You act ONLY through the provided Twiggy tools.
@@ -25,7 +25,7 @@ DIET: a nonveg user can eat anything, including vegetarian food. If they ask for
 
 export async function runLlm({ user, session, message, tools, client, emit, cfg, stats, usuals }) {
   const defs = (await client.listTools()).tools.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.inputSchema } }));
-  const messages = [{ role: 'system', content: systemPrompt(user, usuals, session) }, ...session.history.slice(-12), { role: 'user', content: message }];
+  const messages = [{ role: 'system', content: systemPrompt(user, usuals, session) }, ...session.history.slice(-4), { role: 'user', content: message }];
   let finalText = '';
   const previousPreview = session.preview?.confirmation_id;
   for (let step = 0; step < MAX_STEPS; step++) {
@@ -63,7 +63,7 @@ async function streamCompletion(cfg, messages, tools, onText, stats) {
   res = await fetch(`${cfg.baseUrl}/chat/completions`, {
     signal: AbortSignal.timeout(30000),
     method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${cfg.apiKey}` },
-    body: JSON.stringify({ model: cfg.model, messages, tools, tool_choice: 'auto', stream: true, stream_options: { include_usage: true }, temperature: 0.2 }),
+    body: JSON.stringify({ model: cfg.model, messages, tools, tool_choice: 'auto', stream: true, stream_options: { include_usage: true }, temperature: 0.2, ...(cfg.model.includes('gpt-oss') && { reasoning_effort: 'low' }) }),
   });
     // Short rate limits are worth waiting for; long ones go to the offline fallback.
     const wait = Number(res.headers.get('retry-after') || 2);

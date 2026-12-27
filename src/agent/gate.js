@@ -50,13 +50,7 @@ export function makeTools({ client, session, emit, stats }) {
       catch (e) { out = { ok: false, error: { code: 'MCP_ERROR', message: String(e.message || e).slice(0, 300) } }; }
       stats.toolMs += Date.now() - t0;
     }
-    if (out.ok) {
-      if (['add_to_cart', 'place_order', 'cancel_order'].includes(name)) {
-        stats.changed = true;
-        stats.changedTool = name;
-      }
-      afterTool(name, out.data);
-    }
+    if (out.ok) afterTool(name, out.data);
     emit('tool_result', { id, tool: name, ok: out.ok, result: out.ok ? summarize(name, out.data) : out.error });
     return out;
   }
@@ -74,6 +68,8 @@ export function makeTools({ client, session, emit, stats }) {
   }
 
   function afterTool(name, data) {
+    if (name === 'add_to_cart') stats.changed = true; // only successful changes count
+    if (name === 'place_order' || name === 'cancel_order') { stats.changed = true; stats.ordered = true; }
     if (name === 'preview_order') { session.preview = data; session.confirmLevel = 0; emit('preview', data); }
     if (name === 'add_to_cart') { session.preview = null; session.confirmLevel = 0; session.hasCart = !data.empty; emit('cart', data); }
     if (name === 'view_cart') emit('cart', data);

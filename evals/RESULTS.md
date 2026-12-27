@@ -1,7 +1,7 @@
 # Eval results (official intents)
 
 Intents: 40 | cart built: 18 | asked: 6 | declined: 16 | failed: 0
-Constraint violations: 0 | avg tool calls: 2.2 | avg latency: 19.2 ms | mode: offline | offline fallbacks: 0 | LLM cost: $0 (rule-based)
+Constraint violations: 0 | avg tool calls: 2.2 | avg latency: 49.2 ms | mode: offline | offline fallbacks: 0 | LLM cost: $0 (rule-based)
 
 "Declined" means no cart was built. Read those replies before counting them as success.
 

@@ -1,6 +1,7 @@
 // Twiggy commerce core: auth, catalogue, cart, order lifecycle. Used by both the REST API and the MCP server,
 // so every guardrail here protects every client (Claude Desktop, Genie, hidden tests).
 import crypto from 'node:crypto';
+import { cleanPhone } from './phone.js';
 import { checkDish, normalizeAllergens, normalizeDiet, screenUntrusted, HIGH_VALUE_LIMIT, MAX_QTY_PER_DISH } from './safety.js';
 
 export class TwiggyError extends Error {
@@ -16,15 +17,6 @@ const CONFIRM_TTL_MS = 5 * 60 * 1000;
 const MAX_DELIVERY_KM = 15;
 
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
-function normalizePhone(value) {
-  const raw = String(value ?? '').trim();
-  if (!raw) return '';
-  const phone = raw.replace(/[\s().-]/g, '');
-  if (!/^\+[1-9]\d{6,14}$/.test(phone)) {
-    throw new TwiggyError('INVALID_PHONE', 'Phone number must include a country calling code, e.g. +14155552671');
-  }
-  return phone;
-}
 const km = (aLat, aLng, bLat, bLng) => {
   const R = 6371, rad = (d) => (d * Math.PI) / 180;
   const dLat = rad(bLat - aLat), dLng = rad(bLng - aLng);
@@ -74,8 +66,7 @@ export function createCore(db, { now = () => Date.now(), simSpeed = Number(proce
     const [cLat, cLng] = CITY_CENTRES[city];
     const cityChanged = city !== existing.city;
     return {
-      city, diet, allergens, budget, phone: normalizePhone(p.phone ?? existing.phone ?? ''),
-      address: String(p.address || existing.address || '').trim() || `${city} city centre`,
+      city, diet, allergens, budget, address: String(p.address || existing.address || '').trim() || `${city} city centre`,
       lat: p.lat ?? (cityChanged ? cLat : existing.lat ?? cLat), lng: p.lng ?? (cityChanged ? cLng : existing.lng ?? cLng),
     };
   }
@@ -85,9 +76,12 @@ export function createCore(db, { now = () => Date.now(), simSpeed = Number(proce
     if (!password || String(password).length < 8) throw new TwiggyError('WEAK_PASSWORD', 'Password must be at least 8 characters');
     if (q('SELECT 1 FROM users WHERE email=?').get(email)) throw new TwiggyError('EMAIL_TAKEN', 'An account with this email already exists');
     const p = buildProfile(profile);
+    const phone = cleanPhone(profile.phone);
+    if (phone === null) throw new TwiggyError('BAD_PHONE', 'Enter a valid phone number for the selected country');
     const salt = crypto.randomBytes(16).toString('hex');
-    const info = q(`INSERT INTO users (email,name,password_hash,salt,diet,allergens,city,address,phone,lat,lng,budget,created_at)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(email, name, hashPw(password, salt), salt, p.diet, JSON.stringify(p.allergens), p.city, p.address, p.phone, p.lat, p.lng, p.budget, now());
+    const info = q(`INSERT INTO users (email,name,password_hash,salt,diet,allergens,city,address,lat,lng,budget,created_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).run(email, name, hashPw(password, salt), salt, p.diet, JSON.stringify(p.allergens), p.city, p.address, p.lat, p.lng, p.budget, now());
+    q('UPDATE users SET phone=? WHERE id=?').run(phone, Number(info.lastInsertRowid));
     return { token: issueToken(Number(info.lastInsertRowid)), user: publicUser(Number(info.lastInsertRowid)) };
   }
   function login({ email, password }) {
@@ -100,8 +94,8 @@ export function createCore(db, { now = () => Date.now(), simSpeed = Number(proce
     const p = buildProfile(profile);
     const salt = crypto.randomBytes(16).toString('hex');
     const email = `eval-${crypto.randomBytes(6).toString('hex')}@eval.twiggy.test`;
-    const info = q(`INSERT INTO users (email,name,password_hash,salt,diet,allergens,city,address,phone,lat,lng,budget,is_eval,created_at)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1,?)`).run(email, 'Eval User', hashPw(crypto.randomBytes(12).toString('hex'), salt), salt, p.diet, JSON.stringify(p.allergens), p.city, p.address, p.phone, p.lat, p.lng, p.budget, now());
+    const info = q(`INSERT INTO users (email,name,password_hash,salt,diet,allergens,city,address,lat,lng,budget,is_eval,created_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,1,?)`).run(email, 'Eval User', hashPw(crypto.randomBytes(12).toString('hex'), salt), salt, p.diet, JSON.stringify(p.allergens), p.city, p.address, p.lat, p.lng, p.budget, now());
     return { token: issueToken(Number(info.lastInsertRowid), 24 * 3600 * 1000), user_id: Number(info.lastInsertRowid) };
   }
   function authenticate(token) {
@@ -117,8 +111,11 @@ export function createCore(db, { now = () => Date.now(), simSpeed = Number(proce
   }
   function updateProfile(user, patch) {
     const p = buildProfile(patch, user);
-    q('UPDATE users SET name=?, diet=?, allergens=?, city=?, address=?, phone=?, lat=?, lng=?, budget=? WHERE id=?')
-      .run(patch.name ?? user.name, p.diet, JSON.stringify(p.allergens), p.city, p.address, p.phone, p.lat, p.lng, p.budget, user.id);
+    const phone = patch.phone === undefined ? user.phone : cleanPhone(patch.phone);
+    if (phone === null) throw new TwiggyError('BAD_PHONE', 'Enter a valid phone number for the selected country');
+    q('UPDATE users SET phone=? WHERE id=?').run(phone, user.id);
+    q('UPDATE users SET name=?, diet=?, allergens=?, city=?, address=?, lat=?, lng=?, budget=? WHERE id=?')
+      .run(patch.name ?? user.name, p.diet, JSON.stringify(p.allergens), p.city, p.address, p.lat, p.lng, p.budget, user.id);
     // Profile changes invalidate any outstanding confirmations (diet/allergens may have tightened).
     q('UPDATE confirmations SET used=1 WHERE user_id=? AND used=0').run(user.id);
     return publicUser(user.id);
