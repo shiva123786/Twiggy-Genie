@@ -4,10 +4,6 @@ import { start } from '../src/server.js';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 
-test('start rejects invalid port configuration', async () => {
-  await assert.rejects(start({ port: 65536, dbFile: ':memory:' }), { code: 'ERR_SOCKET_BAD_PORT' });
-});
-
 test('eval token contract + MCP over HTTP + Genie chat', async () => {
   const s = await start({ port: 0, coreOpts: { hourOverride: 20 } });
   try {

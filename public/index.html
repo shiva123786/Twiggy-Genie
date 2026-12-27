@@ -63,7 +63,6 @@
     <label>Password (8+ characters)</label><input name="password" type="password" required minlength="8" autocomplete="current-password">
     <div id="signup-only" style="display:none">
       <label>Name</label><input name="name">
-      <label>Phone (include country code, e.g. +1 or +91)</label><input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+1 415 555 2671">
       <div class="row2"><div><label>Diet</label><select name="diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg" selected>Non-veg</option></select></div>
       <div><label>City</label><select name="city"><option>Bengaluru</option><option>Hyderabad</option><option>Mumbai</option><option>Delhi</option><option>Chennai</option><option>Pune</option></select></div></div>
       <label>Allergens (comma separated, e.g. peanut, dairy)</label><input name="allergens">
@@ -126,7 +125,7 @@ async function boot() {
   } catch { localStorage.removeItem('tw_token'); token = null; $('#auth').style.display = ''; $('#app').style.display = 'none'; }
 }
 function renderProfile(u, usuals) {
-  $('#who').textContent = u.email; $('#profile').innerHTML = `<b>${esc(u.diet)}</b> · ${esc(u.city)}<br>Avoids: ${u.allergens.length ? esc(u.allergens.join(', ')) : 'nothing'}<br>Budget ${inr(u.budget)}<br>${esc(u.address)}<br>${u.phone ? `Phone: <a href="tel:${esc(u.phone)}">${esc(u.phone)}</a>` : 'Phone: not set'}`;
+  $('#who').textContent = u.email; $('#profile').innerHTML = `<b>${esc(u.diet)}</b> · ${esc(u.city)}<br>Avoids: ${u.allergens.length ? esc(u.allergens.join(', ')) : 'nothing'}<br>Budget ${inr(u.budget)}<br>${esc(u.address)}`;
 }
 function renderChips(usuals) {
   const c = ['Something spicy under ₹300, no peanuts', 'Hyderabadi biryani for two', 'A mild vegetarian dinner under ₹250', 'Order food'];
@@ -207,5 +206,7 @@ fetch('/api/health').then(() => { if (!token) $('#mode').textContent = 'ready'; 
 <script src="/extras.js"></script>
 <script src="/account.js"></script>
 <script src="/orders.js"></script>
+<link rel="stylesheet" href="/theme.css">
+<script src="/ui.js"></script>
 </body>
 </html>

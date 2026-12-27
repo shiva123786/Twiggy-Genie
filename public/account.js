@@ -7,7 +7,6 @@
   dlg.style.cssText = 'width:min(420px,92vw);border-radius:14px;padding:20px;background:#1f1812;color:#f5ead9;border:1px solid #3a2c20';
   dlg.innerHTML = `<form method="dialog"><h3>Edit profile</h3>
     <label>Name</label><input name="name">
-    <label>Phone (include country code, e.g. +1 or +91)</label><input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+1 415 555 2671">
     <label>Diet</label><select name="diet">${options(['veg', 'jain', 'eggetarian', 'nonveg'], ['Vegetarian', 'Jain', 'Eggetarian', 'Non-veg'])}</select>
     <label>City</label><select name="city">${options(['Bengaluru', 'Hyderabad', 'Mumbai', 'Delhi', 'Chennai', 'Pune'])}</select>
     <label>Allergies</label><div>${ALL.map((a) => `<label style="display:inline-block;margin-right:10px"><input type="checkbox" name="allergens" value="${a}" style="width:auto"> ${a.replace('_', ' ')}</label>`).join('')}</div>
@@ -20,7 +19,7 @@
   dlg.querySelector('[data-close]').onclick = () => dlg.close();
   const open = async () => {
     const { user } = await api('/api/me');
-    for (const k of ['name', 'phone', 'diet', 'city', 'budget', 'address']) form.elements[k].value = user[k] ?? '';
+    for (const k of ['name', 'diet', 'city', 'budget', 'address']) form.elements[k].value = user[k] ?? '';
     form.querySelectorAll('[name=allergens]').forEach((c) => { c.checked = user.allergens.includes(c.value); });
     form.querySelector('.err').textContent = '';
     dlg.showModal();

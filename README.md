@@ -75,39 +75,6 @@ A declined intent is not counted as success. The LLM mode has not been evaluated
 
 ## Phrasing robustness
 The offline planner was also run against ~30 phrasings that are not in the sample intents (`test/phrasing.test.js`). Gaps found and fixed in v15: quantities and items silently dropped ("2 masala dosa and 1 filter coffee"), plurals ("two idlis"), unrelated substitutes presented as matches ("momos" → a Chinese dish, "butter naan" → Paneer Butter Masala), questions turned into carts ("what is the best rated biryani place?"), and "not too spicy" ignored. Anything left out or substituted is now said in the reply. The catalogue has no samosa, momos, pizza or coffee, so those requests get an honest "not on any menu" plus safe alternatives.
-## Production deployment (Render)
-
-This repository includes a Render Blueprint (`render.yaml`) configured for a Docker web service with a 1 GB persistent disk mounted at `/var/data`. The SQLite database is stored at `/var/data/twiggy.db`; do not change this to `/tmp` for a persistent deployment.
-
-1. Push the repository root to GitHub (do not commit `.env`, API keys, or database files).
-2. In Render, choose **New → Blueprint** and select the repository. Review the paid `starter` web-service plan and persistent-disk cost before applying.
-3. Set `GENIE_LLM_API_KEY` in the Render dashboard if you want LLM mode. Without it, the deterministic offline planner is used.
-4. Set `GOOGLE_CLIENT_ID` only if Google sign-in is configured for the production origin in Google Cloud Console.
-5. Deploy and verify `https://YOUR-SERVICE.onrender.com/api/health` returns `{"ok":true,...}`.
-
-`EVAL_TOKEN_ENABLED` is disabled by default in production. The evaluation-token endpoint is intended only for local tests. The application persists accounts, carts, orders, Genie chat sessions, and Safe Table group membership/claims in SQLite. Keep this service to one instance when using SQLite and its persistent disk; do not scale it horizontally. Back up the persistent disk/database regularly.
-
-The Vercel serverless handler uses in-memory SQLite because function filesystems are not durable. Data is isolated per function instance and may be lost when an instance restarts; use the Render deployment above (or a persistent external database) for durable accounts and orders.
-
-### Local run
-
-Requires Node.js 22.13 or newer. Copy `.env.example` to `.env`, then run:
-
-```bash
-npm ci
-npm start
-```
-
-Open `http://localhost:3000`. For local automated tests, temporarily set `EVAL_TOKEN_ENABLED=true` in `.env` if the tests use the evaluation-token endpoint, then run `npm test`. Do not use that setting in production.
-
-### Environment variables
-
-- `PORT`: HTTP port (Render supplies this automatically).
-- `DB_FILE`: SQLite file path. Local default: `data/twiggy.db`; Render: `/var/data/twiggy.db`.
-- `EVAL_TOKEN_ENABLED`: set to `false` in production.
-- `GENIE_LLM_API_KEY`, `GENIE_LLM_BASE_URL`, `GENIE_LLM_MODEL`: optional OpenAI-compatible model provider configuration.
-- `GOOGLE_CLIENT_ID`: optional Google OAuth web client ID.
-- `SIM_SPEED`: simulated order progress speed.
 
 ## Deploying on Vercel (demo)
 Import the repository in Vercel with Framework Preset "Other" and the root directory containing `vercel.json`. No API key is needed.
