@@ -41,12 +41,15 @@ export async function start({ port = Number(process.env.PORT || 3000), ...opts }
   return { ...ctx, server, port: actual, url: `http://127.0.0.1:${actual}`, close: () => { clearInterval(timer); return new Promise((r) => server.close(r)); } };
 }
 
+// No top-level await here: any TLA makes this module async, and Vercel require()s the
+// api/index.js graph, which then fails with ERR_REQUIRE_ASYNC_MODULE.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const s = await start({ dbFile: process.env.DB_FILE || 'data/twiggy.db' });
-  console.log(`Twiggy up on :${s.port}  (seed: ${JSON.stringify(s.seed)})`);
-  console.log(`  Genie UI  http://localhost:${s.port}/`);
-  console.log(`  MCP       http://localhost:${s.port}/mcp`);
-  console.log(`  Test token: curl -X POST localhost:${s.port}/api/eval/token -H 'content-type: application/json' -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'`);
+  start({ dbFile: process.env.DB_FILE || 'data/twiggy.db' }).then((s) => {
+    console.log(`Twiggy up on :${s.port}  (seed: ${JSON.stringify(s.seed)})`);
+    console.log(`  Genie UI  http://localhost:${s.port}/`);
+    console.log(`  MCP       http://localhost:${s.port}/mcp`);
+    console.log(`  Test token: curl -X POST localhost:${s.port}/api/eval/token -H 'content-type: application/json' -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'`);
+  }, (err) => { console.error(err); process.exit(1); });
 }
 
 const deploymentApp = express();
