@@ -1,10 +1,6 @@
 // "Safe Table": friends join a host's cart from a shared link. Food is shared, so every dish
 // must clear the allergens of EVERYONE at the table. Enforced here in code, for chat and MCP.
-<<<<<<< HEAD
 // Table membership and guest claims are persisted in SQLite so shared links survive restarts.
-=======
-// Tables live in memory and are lost on restart.
->>>>>>> 2bada81 (first commit)
 import crypto from 'node:crypto';
 import express from 'express';
 import { TwiggyError } from './core.js';
@@ -13,7 +9,6 @@ import { ALLERGENS, normalizeDiet, checkDish, allergenConflicts } from './safety
 export function attachGroup(app, core, db, hub) {
   const tables = new Map(); // code -> { hostId, guests: Map<guestId, guest> }
   const byHost = new Map();
-<<<<<<< HEAD
   const persist = (code, t) => db.prepare(`INSERT INTO group_tables (code, host_id, guests_json, created_at) VALUES (?, ?, ?, ?)
     ON CONFLICT(code) DO UPDATE SET host_id=excluded.host_id, guests_json=excluded.guests_json`)
     .run(code, t.hostId, JSON.stringify([...t.guests.entries()].map(([id, g]) => [id, { ...g, claims: [...g.claims.entries()] }])), Date.now());
@@ -24,8 +19,6 @@ export function attachGroup(app, core, db, hub) {
       byHost.set(row.host_id, row.code);
     } catch (e) { console.error('[group-restore]', e.message); }
   }
-=======
->>>>>>> 2bada81 (first commit)
   const add = core.addToCart;
   const allergensAt = (t) => [...new Set([...t.guests.values()].flatMap((g) => g.allergens))];
   const conflicts = (dishId, list) => {
@@ -81,11 +74,7 @@ export function attachGroup(app, core, db, hub) {
     if (!u) throw new TwiggyError('UNAUTHORIZED', 'Log in first');
     if (core.viewCart(u).empty) throw new TwiggyError('EMPTY_CART', 'Add one dish first so friends see that restaurant’s menu');
     let code = byHost.get(u.id);
-<<<<<<< HEAD
     if (!code) { code = crypto.randomBytes(9).toString('base64url'); byHost.set(u.id, code); const t = { hostId: u.id, guests: new Map() }; tables.set(code, t); persist(code, t); }
-=======
-    if (!code) { code = crypto.randomBytes(9).toString('base64url'); byHost.set(u.id, code); tables.set(code, { hostId: u.id, guests: new Map() }); }
->>>>>>> 2bada81 (first commit)
     return { code };
   }));
   r.post('/:code/join', h((req) => {
@@ -95,10 +84,7 @@ export function attachGroup(app, core, db, hub) {
     if (!Array.isArray(allergens) || allergens.some((a) => !ALLERGENS.includes(a))) throw new TwiggyError('BAD_REQUEST', 'Unknown allergen');
     const id = crypto.randomUUID();
     t.guests.set(id, { name: String(name || 'Friend').replace(/[<>&]/g, '').slice(0, 24), diet: normalizeDiet(diet || 'nonveg'), allergens, claims: new Map() });
-<<<<<<< HEAD
     persist(req.params.code, t);
-=======
->>>>>>> 2bada81 (first commit)
     // Remove anything already in the cart that is unsafe for the newcomer.
     const hu = host(t), removed = [];
     for (const i of core.viewCart(hu).items) if (conflicts(i.dish_id, allergens).length) { core.addToCart(hu, { dish_id: i.dish_id, quantity: 0, mode: 'set' }); removed.push(i.name); }
@@ -114,10 +100,7 @@ export function attachGroup(app, core, db, hub) {
     const hu = host(t);
     hub.cart(hu.id, core.addToCart(hu, { dish_id: dish.id, quantity: 1 }));
     g.claims.set(dish.id, (g.claims.get(dish.id) || 0) + 1);
-<<<<<<< HEAD
     persist(req.params.code, t);
-=======
->>>>>>> 2bada81 (first commit)
     return view(t, req.body.guest_id);
   }));
   app.use('/api/table', express.json({ limit: '10kb' }), r);

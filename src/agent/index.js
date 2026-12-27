@@ -1,15 +1,11 @@
-import { connectMcp, makeTools, newSession, onUserMessage } from './gate.js';
+import { connectMcp, formatPreview, makeTools, newSession, onUserMessage } from './gate.js';
 import { runOffline } from './offline.js';
 import { runLlm } from './llm.js';
 import { restaurantQuestion } from './restaurants.js';
 import { cancelRequest } from './cancel.js';
 import { fromHinglish } from './hinglish.js';
 
-<<<<<<< HEAD
 export function createGenie({ core, mcpUrl, db, env = process.env }) {
-=======
-export function createGenie({ core, mcpUrl, env = process.env }) {
->>>>>>> 2bada81 (first commit)
   const sessions = new Map();
   const cfg = env.GENIE_LLM_API_KEY ? {
     apiKey: env.GENIE_LLM_API_KEY, baseUrl: (env.GENIE_LLM_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/$/, ''),
@@ -20,7 +16,6 @@ export function createGenie({ core, mcpUrl, env = process.env }) {
   const streamDelay = Number(env.STREAM_DELAY_MS ?? 8);
 
   const sessionFor = (user, id) => {
-<<<<<<< HEAD
     const sessionId = String(id || user.id).slice(0, 120);
     const k = `${user.id}:${sessionId}`;
     if (!sessions.has(k)) {
@@ -44,15 +39,6 @@ export function createGenie({ core, mcpUrl, env = process.env }) {
   async function chat({ user, token, sessionId, message, emit, streamTokens = true }) {
     const stored = sessionFor(user, sessionId);
     const session = stored.state;
-=======
-    const k = `${user.id}:${id}`;
-    if (!sessions.has(k)) { if (sessions.size > 500) sessions.delete(sessions.keys().next().value); sessions.set(k, newSession()); }
-    return sessions.get(k);
-  };
-
-  async function chat({ user, token, sessionId, message, emit, streamTokens = true }) {
-    const session = sessionFor(user, sessionId);
->>>>>>> 2bada81 (first commit)
     const stats = { toolCalls: 0, toolMs: 0, llmCalls: 0, llmMs: 0, tokensIn: 0, tokensOut: 0 };
     const t0 = Date.now();
     emit('mode', { mode, model: cfg?.model || 'rule-based' });
@@ -84,30 +70,36 @@ export function createGenie({ core, mcpUrl, env = process.env }) {
           stats.fallback = true;
           // Replay only if nothing changed: searching and viewing are safe to repeat.
           if (!stats.changed) { useOffline = true; message = fromHinglish(message); }
+          else if (stats.changedTool === 'add_to_cart') {
+            let preview = session.preview;
+            if (!preview) {
+              const cart = await tools.call('view_cart');
+              if (!cart.ok || cart.data.empty) {
+                await say('I updated your cart, but could not load it to prepare an order preview. Please check the cart before continuing.');
+              } else {
+                const result = await tools.call('preview_order');
+                if (result.ok) preview = result.data;
+                else await say('I updated your cart, but could not prepare an order preview. Please check the cart before continuing.');
+              }
+            }
+            if (preview) await say(`${formatPreview(preview)}\n\nShall I place this order?`);
+          }
           else await say('The AI service failed partway through. Please check your cart and order status before trying again.');
         }
       }
       if (useOffline) await runOffline({ user: fresh, session, message, tools, say, core });
-<<<<<<< HEAD
     } finally {
       await client.close().catch(() => {});
       try { persistSession(user.id, stored.id, session); } catch (e) { console.error('[genie-session-persist]', e.message); }
     }
-=======
-    } finally { await client.close().catch(() => {}); }
->>>>>>> 2bada81 (first commit)
     stats.totalMs = Date.now() - t0;
     stats.costUsd = cfg ? (stats.tokensIn * cfg.priceIn + stats.tokensOut * cfg.priceOut) / 1e6 : 0;
     emit('stats', stats);
     return { text, stats, session };
   }
 
-<<<<<<< HEAD
   return { chat, mode, reset: (id, userId) => {
     for (const k of [...sessions.keys()]) if (k.endsWith(`:${id}`) && (userId == null || k.startsWith(`${userId}:`))) sessions.delete(k);
     if (db && userId != null) db.prepare('DELETE FROM genie_sessions WHERE user_id=? AND session_id=?').run(userId, String(id));
   }, _sessions: sessions };
-=======
-  return { chat, mode, reset: (id) => { for (const k of [...sessions.keys()]) if (k.endsWith(`:${id}`)) sessions.delete(k); }, _sessions: sessions };
->>>>>>> 2bada81 (first commit)
 }

@@ -75,7 +75,6 @@ A declined intent is not counted as success. The LLM mode has not been evaluated
 
 ## Phrasing robustness
 The offline planner was also run against ~30 phrasings that are not in the sample intents (`test/phrasing.test.js`). Gaps found and fixed in v15: quantities and items silently dropped ("2 masala dosa and 1 filter coffee"), plurals ("two idlis"), unrelated substitutes presented as matches ("momos" → a Chinese dish, "butter naan" → Paneer Butter Masala), questions turned into carts ("what is the best rated biryani place?"), and "not too spicy" ignored. Anything left out or substituted is now said in the reply. The catalogue has no samosa, momos, pizza or coffee, so those requests get an honest "not on any menu" plus safe alternatives.
-<<<<<<< HEAD
 ## Production deployment (Render)
 
 This repository includes a Render Blueprint (`render.yaml`) configured for a Docker web service with a 1 GB persistent disk mounted at `/var/data`. The SQLite database is stored at `/var/data/twiggy.db`; do not change this to `/tmp` for a persistent deployment.
@@ -109,10 +108,8 @@ Open `http://localhost:3000`. For local automated tests, temporarily set `EVAL_T
 - `GENIE_LLM_API_KEY`, `GENIE_LLM_BASE_URL`, `GENIE_LLM_MODEL`: optional OpenAI-compatible model provider configuration.
 - `GOOGLE_CLIENT_ID`: optional Google OAuth web client ID.
 - `SIM_SPEED`: simulated order progress speed.
-=======
 
 ## Deploying on Vercel (demo)
 Import the repository in Vercel with Framework Preset "Other" and the root directory containing `vercel.json`. No API key is needed.
 
 Limit: data is kept in `/tmp` per function instance. Accounts, tokens, carts, orders and shared tables can disappear after idle time, a redeploy, or when another instance serves the request. Use a host with one long-running server (`render.yaml`, `Dockerfile`) or a hosted database for graded tests.
->>>>>>> 2bada81 (first commit)

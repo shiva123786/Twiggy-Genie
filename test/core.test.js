@@ -23,6 +23,19 @@ test('signup/login, password rules, token isolation', () => {
   assert.equal(core.authenticate('tw_nope'), null);
 });
 
+test('profile phone numbers use international format and persist through updates', () => {
+  const { core } = mk();
+  const created = core.signup({ email: 'phone@x.co', password: 'longenough1', phone: '+1 (415) 555-2671' });
+  assert.equal(created.user.phone, '+14155552671');
+  assert.equal(core.login({ email: 'phone@x.co', password: 'longenough1' }).user.phone, '+14155552671');
+
+  const updated = core.updateProfile(core.authenticate(created.token), { name: 'Caller' });
+  assert.equal(updated.phone, '+14155552671');
+  assert.equal(core.updateProfile(core.authenticate(created.token), { phone: '+44 20 7946 0958' }).phone, '+442079460958');
+  assert.equal(code(() => core.updateProfile(core.authenticate(created.token), { phone: '415 555 2671' })), 'INVALID_PHONE');
+  assert.equal(code(() => core.updateProfile(core.authenticate(created.token), { phone: '+1234567890123456' })), 'INVALID_PHONE');
+});
+
 test('allergen and diet are enforced on add_to_cart', () => {
   const { core, db } = mk();
   const u = user(core, { allergens: ['peanut'] });

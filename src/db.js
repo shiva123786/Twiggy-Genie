@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS users (
   allergens TEXT NOT NULL DEFAULT '[]',
   city TEXT NOT NULL DEFAULT 'Bengaluru',
   address TEXT NOT NULL DEFAULT '',
+  phone TEXT NOT NULL DEFAULT '',
   lat REAL NOT NULL, lng REAL NOT NULL,
   budget INTEGER NOT NULL DEFAULT 500,
   is_eval INTEGER NOT NULL DEFAULT 0,
@@ -23,7 +24,6 @@ CREATE TABLE IF NOT EXISTS sessions (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   expires_at INTEGER NOT NULL
 );
-<<<<<<< HEAD
 CREATE TABLE IF NOT EXISTS genie_sessions (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   session_id TEXT NOT NULL,
@@ -37,8 +37,6 @@ CREATE TABLE IF NOT EXISTS group_tables (
   guests_json TEXT NOT NULL,
   created_at INTEGER NOT NULL
 );
-=======
->>>>>>> 2bada81 (first commit)
 CREATE TABLE IF NOT EXISTS restaurants (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL, area TEXT, cuisine TEXT NOT NULL,
   lat REAL NOT NULL, lng REAL NOT NULL, rating REAL NOT NULL, prep_base_min INTEGER NOT NULL,
@@ -87,6 +85,7 @@ CREATE TABLE IF NOT EXISTS order_events (
 class Db {
   constructor(file) { this.raw = new DatabaseSync(file); this.depth = 0; }
   exec(sql) { return this.raw.exec(sql); }
+  close() { return this.raw.close(); }
   prepare(sql) {
     const st = this.raw.prepare(sql);
     return {
@@ -113,6 +112,9 @@ export function openDb(file = process.env.DB_FILE || ':memory:') {
   if (file !== ':memory:') db.exec('PRAGMA journal_mode = WAL');
   db.exec('PRAGMA foreign_keys = ON');
   db.exec(SCHEMA);
+  if (!db.prepare('PRAGMA table_info(users)').all().some((column) => column.name === 'phone')) {
+    db.exec("ALTER TABLE users ADD COLUMN phone TEXT NOT NULL DEFAULT ''");
+  }
   return db;
 }
 

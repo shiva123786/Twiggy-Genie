@@ -38,7 +38,6 @@ const parse = (res) => {
 export function makeTools({ client, session, emit, stats }) {
   let n = 0;
   async function call(name, args = {}) {
-    if (['add_to_cart', 'place_order', 'cancel_order'].includes(name)) stats.changed = true;
     const id = `t${++n}`;
     args = { ...args };
     emit('tool_call', { id, tool: name, args });
@@ -51,7 +50,13 @@ export function makeTools({ client, session, emit, stats }) {
       catch (e) { out = { ok: false, error: { code: 'MCP_ERROR', message: String(e.message || e).slice(0, 300) } }; }
       stats.toolMs += Date.now() - t0;
     }
-    if (out.ok) afterTool(name, out.data);
+    if (out.ok) {
+      if (['add_to_cart', 'place_order', 'cancel_order'].includes(name)) {
+        stats.changed = true;
+        stats.changedTool = name;
+      }
+      afterTool(name, out.data);
+    }
     emit('tool_result', { id, tool: name, ok: out.ok, result: out.ok ? summarize(name, out.data) : out.error });
     return out;
   }
